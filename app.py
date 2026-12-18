@@ -10,7 +10,7 @@ import pandas as pd
 
 from PIL import Image
 from fastai.vision.all import PILImage
-from huggingface_hub import from_pretrained_fastai, hf_hub_download
+from huggingface_hub import hf_hub_download
 
 
 # ==========================================
@@ -39,16 +39,26 @@ st.write(
 # 3. CARGAR EL MODELO
 # ==========================================
 
+
 @st.cache_resource
 def load_model():
 
-    learn = from_pretrained_fastai(
-        "Alerro03/convnext-breakhis"
+    # Descargar directamente el modelo
+    model_path = hf_hub_download(
+        repo_id="Alerro03/convnext-breakhis",
+        filename="model.pkl"
     )
 
-    # Utilizar exclusivamente CPU
+    # Cargar el modelo en CPU sin pasar por load_learner
+    learn = torch.load(
+        model_path,
+        map_location="cpu",
+        weights_only=False
+    )
+
+    # Configurar el modelo y los DataLoaders en CPU
     learn.model = learn.model.cpu()
-    learn.dls.to("cpu")
+    learn.dls.cpu()
 
     # Descargar las etiquetas
     labels_path = hf_hub_download(
@@ -60,6 +70,7 @@ def load_model():
         labels = json.load(f)
 
     return learn, labels
+
 
 
 # ==========================================
