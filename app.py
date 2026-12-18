@@ -70,14 +70,13 @@ def load_model():
 
 
 # ==========================================
-# 4. SUBIR UNA IMAGEN
+# 4. INICIALIZAR EL MODELO
 # ==========================================
 
-uploaded_file = st.file_uploader(
-    "Selecciona una imagen histológica",
-    type=["jpg", "jpeg", "png"]
-)
+with st.spinner("Cargando el modelo..."):
+    learn, labels = load_model()
 
+st.success("Modelo cargado correctamente.")
 
 # ==========================================
 # 5. REALIZAR LA PREDICCIÓN
