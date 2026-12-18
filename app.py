@@ -51,6 +51,9 @@ def load_model():
         filename="model.pkl"
     )
 
+    # Compatibilidad con rutas serializadas en otras versiones de Python
+    sys.modules["pathlib._local"] = pathlib
+
     # Cargar el modelo en CPU sin pasar por load_learner
     learn = torch.load(
         model_path,
