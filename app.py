@@ -1,18 +1,20 @@
+
 # ==========================================
-# 1. IMPORTAR LIBRERÍAS
+# 1. IMPORTAR LIBRERIAS
 # ==========================================
 
 import streamlit as st
 import torch
 import json
 import pandas as pd
+
 from PIL import Image
 from fastai.vision.all import PILImage
 from huggingface_hub import from_pretrained_fastai, hf_hub_download
 
 
 # ==========================================
-# 2. CONFIGURACIÓN DE LA APLICACIÓN
+# 2. CONFIGURACION DE LA APLICACION
 # ==========================================
 
 st.set_page_config(
@@ -37,20 +39,12 @@ st.write(
 # 3. CARGAR EL MODELO
 # ==========================================
 
-
 @st.cache_resource
 def load_model():
 
-    try:
-        # Cargar el modelo de Hugging Face
-        learn = from_pretrained_fastai(
-            "Alerro03/convnext-breakhis"
-        )
-
-    except Exception as e:
-        st.error("Error original al cargar el modelo:")
-        st.exception(e)
-        st.stop()
+    learn = from_pretrained_fastai(
+        "Alerro03/convnext-breakhis"
+    )
 
     # Utilizar exclusivamente CPU
     learn.model = learn.model.cpu()
@@ -68,53 +62,64 @@ def load_model():
     return learn, labels
 
 
-
 # ==========================================
 # 4. INICIALIZAR EL MODELO
 # ==========================================
 
-with st.spinner("Cargando el modelo..."):
-    learn, labels = load_model()
-st.success("Modelo cargado correctamente.")
+try:
+
+    with st.spinner("Cargando el modelo..."):
+        learn, labels = load_model()
+
+    st.success("Modelo cargado correctamente.")
+
+except Exception as e:
+
+    st.error("Error al cargar el modelo:")
+    st.exception(e)
+    st.stop()
+
 
 # ==========================================
-# 5. REALIZAR LA PREDICCIÓN
+# 5. SUBIR UNA IMAGEN
+# ==========================================
+
+uploaded_file = st.file_uploader(
+    "Selecciona una imagen histológica",
+    type=["jpg", "jpeg", "png"]
+)
+
+
+# ==========================================
+# 6. REALIZAR LA PREDICCION
 # ==========================================
 
 if uploaded_file is not None:
 
-    # Abrir la imagen y convertirla a RGB
     image = Image.open(uploaded_file).convert("RGB")
 
-    # Mostrar la imagen
     st.image(
         image,
         caption="Imagen histológica seleccionada",
         use_container_width=True
     )
 
-    # Botón para iniciar la clasificación
     if st.button("Clasificar imagen"):
 
         with st.spinner("Analizando la imagen..."):
 
-            # Convertir la imagen al formato de Fastai
             img = PILImage.create(image)
 
-            # Realizar la predicción
             with torch.no_grad():
                 pred, pred_idx, probabilities = learn.predict(img)
 
-            # Convertir las probabilidades a valores numéricos
             probabilities = probabilities.cpu().numpy()
 
-            # Asociar probabilidades y categorías
             results = {
                 labels[i]: float(probabilities[i])
                 for i in range(len(labels))
             }
 
-            # Ordenar las predicciones
             results = dict(
                 sorted(
                     results.items(),
@@ -123,14 +128,12 @@ if uploaded_file is not None:
                 )
             )
 
-            # Mostrar el resultado principal
             st.subheader("Resultado de la clasificación")
 
             st.success(
                 f"Subtipo predicho: {pred}"
             )
 
-            # Mostrar todas las probabilidades
             st.subheader("Probabilidades por subtipo")
 
             results_df = pd.DataFrame(
@@ -156,7 +159,7 @@ if uploaded_file is not None:
 
 
 # ==========================================
-# 6. AVISO FINAL
+# 7. AVISO FINAL
 # ==========================================
 
 st.divider()
