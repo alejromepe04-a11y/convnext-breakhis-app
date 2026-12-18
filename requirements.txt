@@ -1,5 +1,5 @@
 streamlit
-torch
-torchvision
+fastai==2.8.12
+fastcore==2.3.22
+timm
 huggingface_hub
-Pillow
