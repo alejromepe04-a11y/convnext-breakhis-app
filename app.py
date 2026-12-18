@@ -75,7 +75,6 @@ def load_model():
 
 with st.spinner("Cargando el modelo..."):
     learn, labels = load_model()
-
 st.success("Modelo cargado correctamente.")
 
 # ==========================================
