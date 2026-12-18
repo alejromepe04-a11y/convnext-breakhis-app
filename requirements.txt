@@ -6,3 +6,4 @@ fastcore==2.3.22
 timm
 huggingface_hub
 pandas
+plum-dispatch==2.6.1
