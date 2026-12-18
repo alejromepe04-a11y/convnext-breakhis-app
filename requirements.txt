@@ -9,3 +9,4 @@ plum-dispatch==2.9.0
 pandas
 
 --extra-index-url https://download.pytorch.org/whl/cpu
+toml
