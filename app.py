@@ -43,9 +43,15 @@ st.write(
 def load_model():
 
     # Cargar el modelo publicado en Hugging Face
+try:
     learn = from_pretrained_fastai(
         "Alerro03/convnext-breakhis"
     )
+
+except Exception as e:
+    st.error("Error original al cargar el modelo:")
+    st.exception(e)
+    st.stop()
 
     # Utilizar exclusivamente CPU
     learn.model = learn.model.cpu()
