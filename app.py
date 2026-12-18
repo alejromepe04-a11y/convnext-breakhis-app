@@ -7,7 +7,6 @@ import streamlit as st
 import torch
 import json
 import pandas as pd
-
 from PIL import Image
 from fastai.vision.all import PILImage
 from huggingface_hub import from_pretrained_fastai, hf_hub_download
