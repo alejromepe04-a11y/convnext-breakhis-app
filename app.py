@@ -1,19 +1,19 @@
-
 # ==========================================
-# 1. IMPORTAR LIBRERÍAS
+# 1. IMPORTAR LIBRERIAS
 # ==========================================
 
 import streamlit as st
 import torch
 import json
 import pandas as pd
+
 from PIL import Image
 from fastai.vision.all import PILImage
 from huggingface_hub import from_pretrained_fastai, hf_hub_download
 
 
 # ==========================================
-# 2. CONFIGURACIÓN DE LA APLICACIÓN
+# 2. CONFIGURACION DE LA APLICACION
 # ==========================================
 
 st.set_page_config(
@@ -38,20 +38,13 @@ st.write(
 # 3. CARGAR EL MODELO
 # ==========================================
 
-
 @st.cache_resource
 def load_model():
 
-    try:
-        # Cargar el modelo de Hugging Face
-        learn = from_pretrained_fastai(
-            "Alerro03/convnext-breakhis"
-        )
-
-    except Exception as e:
-        st.error("Error original al cargar el modelo:")
-        st.exception(e)
-        st.stop()
+    # Cargar el modelo desde Hugging Face
+    learn = from_pretrained_fastai(
+        "Alerro03/convnext-breakhis"
+    )
 
     # Utilizar exclusivamente CPU
     learn.model = learn.model.cpu()
@@ -63,15 +56,36 @@ def load_model():
         filename="labels.json"
     )
 
+    # Leer las etiquetas
     with open(labels_path, "r") as f:
         labels = json.load(f)
 
     return learn, labels
 
 
+# ==========================================
+# 4. INICIALIZAR EL MODELO
+# ==========================================
+
+try:
+
+    with st.spinner("Cargando el modelo..."):
+
+        learn, labels = load_model()
+
+    st.success("Modelo cargado correctamente.")
+
+except Exception as e:
+
+    st.error("No se ha podido cargar el modelo.")
+
+    st.exception(e)
+
+    st.stop()
+
 
 # ==========================================
-# 4. SUBIR UNA IMAGEN
+# 5. SUBIR UNA IMAGEN
 # ==========================================
 
 uploaded_file = st.file_uploader(
@@ -81,7 +95,7 @@ uploaded_file = st.file_uploader(
 
 
 # ==========================================
-# 5. REALIZAR LA PREDICCIÓN
+# 6. REALIZAR LA PREDICCION
 # ==========================================
 
 if uploaded_file is not None:
@@ -96,7 +110,7 @@ if uploaded_file is not None:
         use_container_width=True
     )
 
-    # Botón para iniciar la clasificación
+    # Boton para iniciar la clasificacion
     if st.button("Clasificar imagen"):
 
         with st.spinner("Analizando la imagen..."):
@@ -104,14 +118,15 @@ if uploaded_file is not None:
             # Convertir la imagen al formato de Fastai
             img = PILImage.create(image)
 
-            # Realizar la predicción
+            # Realizar la prediccion en CPU
             with torch.no_grad():
+
                 pred, pred_idx, probabilities = learn.predict(img)
 
-            # Convertir las probabilidades a valores numéricos
+            # Convertir probabilidades a valores numericos
             probabilities = probabilities.cpu().numpy()
 
-            # Asociar probabilidades y categorías
+            # Asociar probabilidades y categorias
             results = {
                 labels[i]: float(probabilities[i])
                 for i in range(len(labels))
@@ -145,10 +160,12 @@ if uploaded_file is not None:
                 }
             )
 
+            # Grafico de probabilidades
             st.bar_chart(
                 results_df.set_index("Subtipo")
             )
 
+            # Tabla de probabilidades
             st.dataframe(
                 results_df.style.format(
                     {"Probabilidad": "{:.2f}%"}
@@ -159,7 +176,7 @@ if uploaded_file is not None:
 
 
 # ==========================================
-# 6. AVISO FINAL
+# 7. AVISO FINAL
 # ==========================================
 
 st.divider()
@@ -169,3 +186,5 @@ st.caption(
     "Este sistema es experimental y no constituye una herramienta "
     "de diagnóstico clínico."
 )
+
+
